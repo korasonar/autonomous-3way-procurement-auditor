@@ -36,12 +36,19 @@ def validate_triad_schema(payload: Any) -> list[str]:
     return errors
 
 def _call_gemini(prompt: str, api_key: str) -> str:
-    body_bytes = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 900},
-    }).encode("utf-8")
     for model in GEMINI_MODELS:
-        url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={api_key}"
+        gen_cfg: dict[str, Any] = {
+            "temperature": 0.0,
+            "maxOutputTokens": 2048,
+            "responseMimeType": "application/json",
+        }
+        if model == "gemini-2.5-flash":
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+        body_bytes = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": gen_cfg,
+        }).encode("utf-8")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=body_bytes, headers={"Content-Type": "application/json"}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
