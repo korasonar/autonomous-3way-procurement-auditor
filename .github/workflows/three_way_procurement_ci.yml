@@ -1,13 +1,10 @@
 name: Autonomous 3-Way Procurement Audit
-
 on:
-  workflow_dispatch:
   schedule:
-    - cron: '15 13 * * 2,4'
-
+    - cron: '15 6 * * *'
+  workflow_dispatch:
 permissions:
   contents: write
-
 jobs:
   reconcile-3way:
     runs-on: ubuntu-latest
@@ -16,11 +13,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run Self-Healing 3-Way Reconciliation Engine
+      - name: Run Deterministic QA Unit Tests
+        run: python -m unittest discover -s tests -v
+      - name: Execute 3-Way Procurement Audit Engine
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python src/three_way_engine.py
-      - name: Publish Ledger & Vendor Dispute Notices
+      - name: Commit Audited Ledger and Dispute Notices
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
