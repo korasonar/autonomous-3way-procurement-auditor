@@ -1,6 +1,11 @@
-# Autonomous 3-Way Procurement Auditor
+# 3-Way Procurement Auditor (lab)
 
-Enterprise Document AI & Accounts Payable Reconciliation Engine built on Python 3.11+ standard library and Gemini 2.5 Flash (`temperature: 0.0`). Reconciles Purchase Orders (PO), Goods Receipt Notes (GRN), and Supplier Invoices (INV) using 1-to-1 token-normalized entity resolution, self-healing JSON extraction, and four deterministic financial gates.
+Lab público con datos de ejemplo, no un sistema de un cliente. Cruza orden de compra, remito y factura de compras de obra y separa lo que se puede pagar de lo que hay que reclamar al proveedor.
+
+- **Controles:** cuatro compuertas de aritmética (cuentas de la factura, cantidades recibidas, precios pactados y renglones fuera de la orden).
+- **Modelo:** Gemini 2.5 Flash (`temperature: 0.0`) solo lee texto sucio, y solo si hay `GEMINI_API_KEY`. Si la API falla, el proceso sigue con los casos de referencia y lo marca como `FALLBACK`.
+- **Cómo correrlo:** `python -m unittest discover -s tests` y después `python src/three_way_engine.py` (Python 3.11, sin dependencias externas).
+- **Demo sin modelo:** [korasonar.github.io/auditor.html](https://korasonar.github.io/auditor.html)
 
 - Audit Ledger: `data/three_way_audit_ledger.csv`
 - Vendor Dispute Notices: `reports/vendor_dispute_notices.md`
