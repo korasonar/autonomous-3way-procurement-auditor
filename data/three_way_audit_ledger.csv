@@ -1,4 +1,4 @@
 run_timestamp_utc,engine_mode,healing_retries,case_id,vendor,po_ref,grn_ref,invoice_ref,entity_match_confidence,gate1_math_ok,gate2_qty_ok,gate3_price_ok,gate4_scope_ok,declared_total,approved_payable_total,disputed_holdback,settlement_status
-2026-12-17T07:01:30Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-101,Corralon del Sur S.A.,PO-881,GRN-402,0004-001955,0.833,True,False,False,False,901450.0,755645.0,145805.0,HOLD_PARTIAL_DISPUTE
-2026-12-17T07:01:30Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-102,Sanitarios Costa Atlantica,PO-889,GRN-415,0002-0009941,0.833,True,True,True,True,231352.0,231352.0,0.0,AUTO_APPROVE_PAYMENT
-2026-12-17T07:01:30Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-103,ElectroRedes Necochea,PO-904,GRN-429,0001-0003312,1.0,False,False,True,True,228000.0,186340.0,41660.0,HOLD_PARTIAL_DISPUTE
+2026-12-17T19:18:12Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-101,Corralon del Sur S.A.,PO-881,GRN-402,0004-001955,0.833,True,False,False,False,901450.0,755645.0,145805.0,HOLD_PARTIAL_DISPUTE
+2026-12-17T19:18:12Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-102,Sanitarios Costa Atlantica,PO-889,GRN-415,0002-0009941,0.833,True,True,True,True,231352.0,231352.0,0.0,AUTO_APPROVE_PAYMENT
+2026-12-17T19:18:12Z,LIVE_SELF_HEALING:gemini-2.5-flash,0,PROC-2026-103,ElectroRedes Necochea,PO-904,GRN-429,0001-0003312,1.0,False,False,True,True,228000.0,186340.0,41660.0,HOLD_PARTIAL_DISPUTE
