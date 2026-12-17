@@ -1,10 +1,12 @@
 import json
+import time
 import re
 import urllib.error
 import urllib.request
 from typing import Any
 
 GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
 
 def validate_triad_schema(payload: Any) -> list[str]:
     errors: list[str] = []
@@ -49,16 +51,25 @@ def _call_gemini(prompt: str, api_key: str) -> str:
             "generationConfig": gen_cfg,
         }).encode("utf-8")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        req = urllib.request.Request(url, data=body_bytes, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            return re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                continue
-            raise
+        for attempt in range(3):
+            req = urllib.request.Request(url, data=body_bytes, headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                return re.sub(r"^```(?:json)?\s*|\s*```$", "", raw)
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    break
+                if e.code in TRANSIENT_HTTP and attempt < 2:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < 2:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise
     raise RuntimeError("No Gemini model endpoint succeeded.")
 
 def extract_with_self_healing(case: dict[str, str], api_key: str, max_retries: int = 2) -> tuple[dict[str, Any], int]:

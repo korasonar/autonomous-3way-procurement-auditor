@@ -135,11 +135,20 @@ def main() -> None:
         if not line.strip():
             continue
         case = json.loads(line)
-        triad, heal_retries = extract_with_self_healing(case, api_key) if api_key else (deterministic_fixture(case["case_id"]), 0)
+        case_engine = engine
+        if api_key:
+            try:
+                triad, heal_retries = extract_with_self_healing(case, api_key)
+            except Exception as e:  # cuota, red o JSON inválido tras los reintentos
+                print(f"[aviso] {case['case_id']}: Gemini falló ({type(e).__name__}); uso el caso de referencia.")
+                triad, heal_retries = deterministic_fixture(case["case_id"]), 0
+                case_engine = "DETERMINISTIC_FIXTURE(FALLBACK)"
+        else:
+            triad, heal_retries = deterministic_fixture(case["case_id"]), 0
         res = reconcile_three_way(case["case_id"], triad)
         ledger_rows.append({
             "run_timestamp_utc": run_ts,
-            "engine_mode": engine,
+            "engine_mode": case_engine,
             "healing_retries": heal_retries,
             "case_id": res["case_id"],
             "vendor": res["vendor"],
@@ -166,6 +175,13 @@ def main() -> None:
                 f"- **Withheld Holdback (Credit Note Required):** **`${res['disputed_holdback']:,.2f}`**\n"
                 f"- **Audit Findings:**\n{bullets}\n\n"
             )
+
+    fallbacks = sum(1 for r in ledger_rows if r["engine_mode"].endswith("(FALLBACK)"))
+    if fallbacks == len(ledger_rows) and api_key:
+        engine = "DETERMINISTIC_FIXTURE(FALLBACK)"
+    elif fallbacks:
+        engine = f"{engine} + {fallbacks} caso(s) en FALLBACK"
+    dispute_sections[2] = f"- **Extraction Engine:** `{engine}`\n\n"
 
     with out_csv.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(ledger_rows[0].keys()))
